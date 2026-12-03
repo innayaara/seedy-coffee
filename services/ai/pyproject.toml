@@ -1,0 +1,21 @@
+[project]
+name = "seedy-coffee-ai"
+version = "0.1.0"
+description = "AI service Asisten Seedy: klasifikasi intent + jawaban generatif"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # panjang baris diurus `ruff format`; string/teks Indonesia boleh panjang
+
+[tool.ruff.lint.flake8-bugbear]
+# Pola standar FastAPI: Depends()/Header() di default argumen
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header"]

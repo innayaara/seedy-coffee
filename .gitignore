@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Environment (jangan pernah di-commit, kecuali .env.example)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Upload runtime (simpan hanya .gitkeep)
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+
+# Data mentah (bisa besar/sensitif) - simpan hanya .gitkeep
+data/raw/*
+!data/raw/.gitkeep
+
+# Model ML: file kecil boleh di-commit di services/ai/models/.
+# Jika besar (>10 MB), hapus komentar baris di bawah dan pakai GitHub Releases.
+# services/ai/models/*.joblib
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Log
+*.log
+npm-debug.log*
+
+# Keluaran uji E2E
+e2e-output/

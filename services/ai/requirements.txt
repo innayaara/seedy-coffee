@@ -1,0 +1,7 @@
+# Versi dikunci sesuai yang diuji. scikit-learn WAJIB sama saat melatih dan saat menjalankan model.
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+pydantic-settings==2.16.3
+scikit-learn==1.9.1
+joblib==1.6.0
+google-genai==3.6.1

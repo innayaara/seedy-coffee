@@ -1,0 +1,19 @@
+# CODEOWNERS - pemilik review per folder.
+# Ganti placeholder @username-... dengan username GitHub anggota tim, lalu hapus tanda '#'.
+# Aturan di bawah baru aktif setelah baris tidak lagi diawali '#'.
+
+# AI Full-Stack Developer
+# /apps/              @username-fullstack
+# /.github/           @username-fullstack
+# /docs/api/          @username-fullstack
+# /docs/database/     @username-fullstack
+
+# Next-Gen AI Engineer
+# /services/ai/       @username-ai-engineer
+
+# Data Science Specialist
+# /data/              @username-data-science
+# /docs/data/         @username-data-science
+
+# Kontrak lintas learning path: perlu persetujuan ketiganya
+# /docs/contracts/    @username-fullstack @username-ai-engineer @username-data-science
