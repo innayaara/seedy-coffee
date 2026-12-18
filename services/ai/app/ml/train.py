@@ -4,7 +4,7 @@ Pemakaian (dari folder services/ai, venv aktif):
     python -m app.ml.train
     python -m app.ml.train --train ../../data/processed/intents_train.csv --out models/intent_model_v1.joblib
 
-Dataset: CSV dengan kolom `text,intent` (lihat docs/data/data-dictionary.md).
+Dataset: CSV dengan kolom text,intent (lihat docs/data/data-dictionary.md).
 """
 
 import argparse
@@ -29,7 +29,6 @@ DEFAULT_TEST = REPO_ROOT / "data" / "processed" / "intents_test.csv"
 DEFAULT_OUT = SERVICE_DIR / "models" / "intent_model_v1.joblib"
 MODEL_VERSION = "v1"
 
-
 def read_dataset(path: Path) -> tuple[list[str], list[str]]:
     if not path.exists():
         raise SystemExit(f"File dataset tidak ditemukan: {path}")
@@ -53,16 +52,15 @@ def read_dataset(path: Path) -> tuple[list[str], list[str]]:
             labels.append(intent)
     return texts, labels
 
-
 def build_pipeline() -> Pipeline:
     return Pipeline(
         [
             ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
-            # LogisticRegression dipilih karena menyediakan predict_proba untuk confidence
-            ("clf", LogisticRegression(max_iter=1000, class_weight="balanced")),
+            # LogisticRegression dipilih karena menyediakan predict_proba untuk confidence.
+            # C=10: dengan C=1 (default) confidence terlalu rendah dan pertanyaan sah ikut ditolak.
+            ("clf", LogisticRegression(C=10, max_iter=2000, class_weight="balanced")),
         ]
     )
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Latih model intent Asisten Seedy")
@@ -105,7 +103,6 @@ def main() -> None:
     metrics_path = args.out.with_suffix(".metrics.json")
     metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Model disimpan: {args.out}\nMetrik: {metrics_path}")
-
 
 if __name__ == "__main__":
     try:
