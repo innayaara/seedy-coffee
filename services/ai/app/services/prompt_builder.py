@@ -94,7 +94,9 @@ def select_context(intent: str, context: ChatContext) -> str:
     return "(tidak ada data tambahan)"
 
 
-def build_prompt(intent: str, request: ChatRequest, message: str) -> str:
+def build_prompt(
+    intent: str, request: ChatRequest, message: str, *, use_full_context: bool = False
+) -> str:
     """Menyusun prompt pengguna. `message` harus sudah disanitasi (guardrails)."""
     history_lines = [
         f"{'pelanggan' if item.role == 'user' else 'asisten'}: {item.content}"
@@ -102,8 +104,16 @@ def build_prompt(intent: str, request: ChatRequest, message: str) -> str:
     ]
     history = "\n".join(history_lines) if history_lines else "(belum ada riwayat)"
 
+    context = request.context
+    if use_full_context:
+        context_text = "\n\n".join(
+            (format_menus(context), format_promotions(context), format_business(context))
+        )
+    else:
+        context_text = select_context(intent, context)
+
     return (
-        f"<konteks>\n{select_context(intent, request.context)}\n</konteks>\n\n"
+        f"<konteks>\n{context_text}\n</konteks>\n\n"
         f"<riwayat>\n{history}\n</riwayat>\n\n"
         f"<pertanyaan_pelanggan>\n{message}\n</pertanyaan_pelanggan>\n\n"
         "Jawab pertanyaan pelanggan hanya berdasarkan <konteks>."

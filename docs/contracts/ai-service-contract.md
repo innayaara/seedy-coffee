@@ -69,12 +69,12 @@ Respons `200`:
 | ------------ | ----------------------------------------------------------------------------------------------- |
 | `intent`     | Salah satu intent di [intent-taxonomy.md](intent-taxonomy.md), atau `unknown`                   |
 | `confidence` | 0.0 - 1.0                                                                                       |
-| `source`     | `llm` = dijawab Gemini, `template` = jawaban template, `fallback` = LLM gagal / model belum ada |
+| `source`     | `llm` = dijawab Gemini, `template` = jawaban template, `fallback` = LLM gagal |
 | `handoff`    | `null`, atau `{ "type": "whatsapp", "url": "https://wa.me/62..." }` untuk `keluhan`             |
 
 Logika keputusan (urutan):
 
-1. Model belum dimuat → `fallback`, `intent: "unknown"`.
+1. Model belum dimuat → template untuk sapaan singkat atau keluhan eksplisit; selain itu Gemini menerima konteks umum dengan `intent: "unknown"` dan `confidence: 0.0`.
 2. `confidence` < `INTENT_CONFIDENCE_THRESHOLD` → template "belum paham", `intent: "unknown"`.
 3. `sapaan`, `keluhan`, `di_luar_konteks` → template (keluhan + `handoff` jika ada `whatsapp_url`).
 4. Intent lain → panggil LLM dengan konteks yang relevan; gagal/timeout → `fallback`.

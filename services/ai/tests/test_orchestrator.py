@@ -10,12 +10,45 @@ def run(orchestrator, message="halo", whatsapp="https://wa.me/620000000000"):
     return asyncio.run(orchestrator.handle(request))
 
 
-def test_model_belum_dimuat_memberi_fallback_tanpa_llm():
+def test_model_belum_dimuat_memakai_llm_dengan_konteks_kedai():
     llm = FakeLLM()
-    res = run(make_orchestrator(FakeClassifier(loaded=False), llm))
+    request = ChatRequest(
+        message="Halo, harga latte berapa?",
+        context={
+            "menus": [{"name": "Latte", "price": 22000}],
+            "promotions": [
+                {"title": "Promo Kopi", "start_date": "2026-12-01", "end_date": "2026-12-31"}
+            ],
+            "business": {"address": "Samarinda"},
+        },
+    )
+    orchestrator = make_orchestrator(FakeClassifier(loaded=False), llm)
+    res = asyncio.run(orchestrator.handle(request))
+    assert res.source == "llm"
+    assert res.intent == "unknown" and res.confidence == 0.0
+    [(system, prompt)] = llm.calls
+    assert "Latte" in prompt and "Rp 22.000" in prompt
+    assert "Promo Kopi" in prompt and "Samarinda" in prompt
+    assert "Seedy Coffee" in system
+
+
+def test_tanpa_model_sapaan_dan_keluhan_jelas_tetap_memakai_template():
+    llm = FakeLLM()
+    orchestrator = make_orchestrator(FakeClassifier(loaded=False), llm)
+    greeting = run(orchestrator, message="Halo!")
+    complaint = run(orchestrator, message="Pesanan saya salah dan lama sekali")
+    assert greeting.source == "template" and greeting.intent == "sapaan"
+    assert complaint.source == "template" and complaint.intent == "keluhan"
+    assert complaint.handoff and complaint.handoff.url == "https://wa.me/620000000000"
+    assert llm.calls == []
+
+
+def test_tanpa_model_kegagalan_llm_memakai_fallback():
+    llm = FakeLLM(fail=True)
+    res = run(make_orchestrator(FakeClassifier(loaded=False), llm), message="Buka jam berapa?")
     assert res.source == "fallback"
     assert res.intent == "unknown"
-    assert llm.calls == []
+    assert len(llm.calls) == 1
 
 
 def test_confidence_rendah_memakai_template_tanpa_llm():
