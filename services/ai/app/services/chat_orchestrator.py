@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 
 from app.ml import intents
@@ -11,12 +12,19 @@ from app.services.prompt_builder import build_prompt, load_system_prompt
 
 logger = logging.getLogger(__name__)
 
+_GREETING = re.compile(r"(?:hai|halo|hi|hello|selamat (?:pagi|siang|sore|malam))[.!?]*", re.I)
+_COMPLAINT = re.compile(
+    r"^(?:saya (?:mau|ingin) (?:komplain|mengeluh)|"
+    r"pesanan (?:saya|aku) (?:salah|belum datang|(?:terlalu )?lama))\b",
+    re.I,
+)
+
 
 class ChatOrchestrator:
     """Alur: sanitasi -> klasifikasi intent -> (template | LLM) -> respons.
 
     Template dipakai untuk sapaan, keluhan, di luar konteks, confidence rendah, dan saat LLM gagal.
-    LLM hanya dipanggil untuk intent yang butuh jawaban berbasis data.
+    Jika model intent belum ada, LLM menerima konteks umum untuk menjawab pertanyaan.
     """
 
     def __init__(
@@ -48,26 +56,23 @@ class ChatOrchestrator:
         message = sanitize_user_text(request.message, self._max_message_length)
         whatsapp_url = request.context.business.whatsapp_url if request.context.business else None
 
-        if not self._classifier.is_loaded:
-            # Model belum dilatih/dimuat: jangan menebak, beri jawaban aman
-            return ChatResponse(
-                reply=templates.fallback(),
-                intent=intents.UNKNOWN,
-                confidence=0.0,
-                source="fallback",
-            )
-
-        prediction = self._classifier.predict(message)
-
-        if prediction.confidence < self._threshold:
-            return ChatResponse(
-                reply=templates.low_confidence(),
-                intent=intents.UNKNOWN,
-                confidence=prediction.confidence,
-                source="template",
-            )
-
-        intent, confidence = prediction.intent, prediction.confidence
+        model_loaded = self._classifier.is_loaded
+        if model_loaded:
+            prediction = self._classifier.predict(message)
+            if prediction.confidence < self._threshold:
+                return ChatResponse(
+                    reply=templates.low_confidence(),
+                    intent=intents.UNKNOWN,
+                    confidence=prediction.confidence,
+                    source="template",
+                )
+            intent, confidence = prediction.intent, prediction.confidence
+        else:
+            intent, confidence = intents.UNKNOWN, 0.0
+            if _GREETING.fullmatch(message):
+                intent = intents.SAPAAN
+            elif _COMPLAINT.match(message):
+                intent = intents.KELUHAN
 
         if intent == intents.SAPAAN:
             return ChatResponse(
@@ -92,7 +97,7 @@ class ChatOrchestrator:
         try:
             reply = await self._llm.generate(
                 system_instruction=load_system_prompt(),
-                prompt=build_prompt(intent, request, message),
+                prompt=build_prompt(intent, request, message, use_full_context=not model_loaded),
             )
         except LLMError as exc:
             logger.warning(

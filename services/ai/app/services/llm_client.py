@@ -33,29 +33,30 @@ class GeminiClient:
         return self._client
 
     async def generate(self, system_instruction: str, prompt: str) -> str:
-        from google.genai import types
-
-        client = self._get_client()
         try:
+            client = self._get_client()
+            from google.genai import types
+
             response = await asyncio.wait_for(
                 client.aio.models.generate_content(
                     model=self._settings.llm_model,
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         system_instruction=system_instruction,
-                        temperature=self._settings.llm_temperature,
                         max_output_tokens=self._settings.llm_max_output_tokens,
                     ),
                 ),
                 timeout=self._settings.llm_timeout_seconds,
             )
+            text = (response.text or "").strip()
+        except LLMError:
+            raise
         except TimeoutError as exc:
             raise LLMError("LLM timeout") from exc
         except Exception as exc:  # noqa: BLE001 - semua error SDK dibungkus jadi LLMError
             logger.warning("Gemini API error: %s", type(exc).__name__)
             raise LLMError("LLM error") from exc
 
-        text = (response.text or "").strip()
         if not text:
             raise LLMError("LLM mengembalikan jawaban kosong")
         return text

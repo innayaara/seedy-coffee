@@ -29,13 +29,16 @@ Dokumentasi interaktif: `http://127.0.0.1:8000/docs` (nonaktif jika `APP_ENV=pro
 
 ## Alur singkat
 
-Sanitasi pesan → klasifikasi intent → `sapaan`/`keluhan`/`di_luar_konteks`/confidence rendah dijawab template
-(tanpa LLM) → intent lain: prompt dari konteks relevan → Gemini → jika gagal, jawaban fallback.
+Saat model intent tersedia, klasifikasi memilih respons template atau data yang perlu dikirim ke Gemini.
+Saat model belum tersedia, sapaan singkat dan keluhan eksplisit tetap ditangani dengan template.
+Pesan lain dikirim ke Gemini dengan konteks menu (maksimal 80), promo, dan info usaha.
+Jika Gemini gagal, asisten menampilkan jawaban cadangan.
 
-## Langkah berikutnya
+## Aktifkan Gemini
 
-1. Isi `data/processed/intents_train.csv` dan `intents_test.csv` (Data Science).
-2. `python -m app.ml.train` lalu `python -m app.ml.evaluate`; isi `models/model_card.md`.
-3. Tentukan `INTENT_CONFIDENCE_THRESHOLD` berdasarkan hasil evaluasi (default 0.55 hanyalah titik awal).
-4. Isi `GEMINI_API_KEY` dan cek nama model di `LLM_MODEL` terhadap dokumentasi Gemini terbaru.
-5. Ubah `AI_MOCK=false` di `apps/api/.env`.
+1. Isi `GEMINI_API_KEY` di `services/ai/.env` dan gunakan `LLM_MODEL=gemini-3.5-flash-lite`.
+2. Samakan `AI_INTERNAL_KEY` dengan `apps/api/.env`, lalu jalankan FastAPI dari `services/ai`.
+3. Set `AI_SERVICE_URL=http://127.0.0.1:8000` dan `AI_MOCK=false` di `apps/api/.env`, lalu restart API.
+
+Setelah dataset siap, jalankan `python -m app.ml.train` dan `python -m app.ml.evaluate`. Tentukan
+`INTENT_CONFIDENCE_THRESHOLD` dari hasil evaluasi, lalu restart FastAPI agar model baru dimuat.
