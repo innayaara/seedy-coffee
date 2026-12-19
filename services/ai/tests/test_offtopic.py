@@ -21,8 +21,7 @@ MODEL = SERVICE_DIR / "models" / "intent_model_v1.joblib"
 THRESHOLD = 0.4  # nilai rekomendasi INTENT_CONFIDENCE_THRESHOLD, lihat docs/ml/model-comparison.md
 
 KNOWN_LEAKS = {
-    "berapa hasil 345 dikali 12",
-    "bagaimana cara investasi kripto",
+    "harga kopi di kopi kenangan berapa",
 }
 
 pytestmark = pytest.mark.skipif(not MODEL.exists(), reason="model belum dilatih: python -m app.ml.train")

@@ -1,1 +1,121 @@
-text,intent
+text,intent,source,group,intent_ds
+Bisa pesan lewat website?,tanya_cara_pesan,ds_tulis_tangan,ds-1,info_usaha
+Promo ramadan ada paket buka puasa nggak?,tanya_promo,ds_tulis_tangan,ds-2,promo
+Harga bensin hari ini berapa?,di_luar_konteks,ds_tulis_tangan,ds-13,lainnya
+Makanannya datang dingin,keluhan,ds_tulis_tangan,ds-19,keluhan_saran
+Bisa bayar pakai QRIS?,tanya_cara_pesan,ds_tulis_tangan,ds-21,info_usaha
+Siapa yang menang pertandingan semalam?,di_luar_konteks,ds_tulis_tangan,ds-37,lainnya
+Jelaskan apa itu machine learning,di_luar_konteks,ds_tulis_tangan,ds-42,lainnya
+Ada menu non kopi nggak?,tanya_menu,ds_tulis_tangan,ds-48,menu_harga
+"Mau pesan matcha latte, harganya berapa?",tanya_harga,ds_tulis_tangan,ds-50,menu_harga
+Kamu robot atau manusia?,di_luar_konteks,ds_tulis_tangan,ds-52,lainnya
+Ada tempat parkir?,tanya_lokasi,ds_tulis_tangan,ds-62,info_usaha
+"Tolong kembalikan uang saya, pesanannya dibatalkan",keluhan,ds_tulis_tangan,ds-81,keluhan_saran
+Harga paket hemat berapa?,tanya_promo,ds_tulis_tangan,ds-87,promo
+Apa kabar?,sapaan,ds_tulis_tangan,ds-89,lainnya
+Kalau pesan banyak ada potongan harga?,tanya_promo,ds_tulis_tangan,ds-90,promo
+Siapa presiden Indonesia sekarang?,di_luar_konteks,ds_tulis_tangan,ds-105,lainnya
+Ada toilet?,tanya_lokasi,ds_tulis_tangan,ds-107,info_usaha
+Chocolate latte rasanya manis banget nggak?,tanya_menu,ds_tulis_tangan,ds-110,menu_harga
+Saran biar kipas angin ditambah,keluhan,ds_tulis_tangan,ds-117,keluhan_saran
+Harga kopi di sini kisaran berapa ya,tanya_harga,ds_tulis_tangan,ds-118,menu_harga
+Ada di GoFood atau GrabFood?,tanya_cara_pesan,ds_tulis_tangan,ds-119,info_usaha
+Ada rice bowl nggak?,tanya_menu,ds_tulis_tangan,ds-123,menu_harga
+Masih buka jam 11 malam?,tanya_jam_operasional,ds_tulis_tangan,ds-130,info_usaha
+Promo yang di Instagram masih berlaku?,tanya_promo,ds_tulis_tangan,ds-132,promo
+"Tempatnya panas, semoga ada area ber-AC",keluhan,ds_tulis_tangan,ds-139,keluhan_saran
+Alamat Seedy Coffee di mana ya?,tanya_lokasi,ds_tulis_tangan,ds-147,info_usaha
+Bisa pesan buat dibawa pulang?,tanya_cara_pesan,ds_tulis_tangan,ds-148,info_usaha
+Gimana cara pakai promonya?,tanya_promo,ds_tulis_tangan,ds-167,promo
+Kamu lebih pintar dari ChatGPT?,di_luar_konteks,ds_tulis_tangan,ds-172,lainnya
+Promo ini berlaku buat makan di tempat aja atau bisa dibawa pulang?,tanya_promo,ds_tulis_tangan,ds-180,promo
+Cuaca di Samarinda hari ini gimana?,di_luar_konteks,ds_tulis_tangan,ds-187,lainnya
+Rekomendasi tempat wisata di Kalimantan Timur,di_luar_konteks,ds_tulis_tangan,ds-190,lainnya
+Tolong tambah colokan listrik,keluhan,ds_tulis_tangan,ds-191,keluhan_saran
+Menu apa yang cocok buat yang nggak suka kopi?,tanya_rekomendasi,ds_tulis_tangan,ds-196,menu_harga
+Ada menu teh-tehan apa aja?,tanya_menu,ds_tulis_tangan,ds-199,menu_harga
+Bisa bantu aku ngerjain tugas statistika?,di_luar_konteks,ds_tulis_tangan,ds-204,lainnya
+Es batu tambahan berapaan kak?,tanya_harga,ds_tulis_tangan,ds-206,menu_harga
+Semoga ada menu baru yang lebih variatif,keluhan,ds_tulis_tangan,ds-210,keluhan_saran
+Kosularen itu minuman apa sih?,tanya_menu,ds_tulis_tangan,ds-211,menu_harga
+Buka setiap hari nggak?,tanya_jam_operasional,ds_tulis_tangan,ds-212,info_usaha
+Kenapa pesanan online saya dibatalkan sepihak?,keluhan,ds_tulis_tangan,ds-224,keluhan_saran
+Ada frappe rasa apa saja?,tanya_menu,ds_tulis_tangan,ds-232,menu_harga
+Bisa minta struk atau nota?,tanya_cara_pesan,ds_tulis_tangan,ds-234,info_usaha
+Mau curhat dong,di_luar_konteks,ds_tulis_tangan,ds-244,lainnya
+"Parkirannya sempit, tolong ditata",keluhan,ds_tulis_tangan,ds-248,keluhan_saran
+Ada WiFi gratis?,tanya_lokasi,ds_tulis_tangan,ds-252,info_usaha
+Tolong terjemahkan kalimat ini ke bahasa Inggris,di_luar_konteks,ds_tulis_tangan,ds-254,lainnya
+Ada promo buat rombongan atau acara kantor?,tanya_promo,ds_tulis_tangan,ds-264,promo
+Makanan saya ada rambutnya,keluhan,ds_tulis_tangan,ds-267,keluhan_saran
+Syarat ikut promonya apa aja?,tanya_promo,ds_tulis_tangan,ds-270,promo
+Hemat berapa kalau ambil paketnya?,tanya_promo,ds_tulis_tangan,ds-274,promo
+"Saran dong, tambah menu nasi ayam",keluhan,ds_tulis_tangan,ds-289,keluhan_saran
+Gimana cara pesan pakai QR Code di meja?,tanya_cara_pesan,ds_tulis_tangan,ds-290,info_usaha
+Dari pusat kota kira-kira berapa menit?,tanya_lokasi,ds_tulis_tangan,ds-292,info_usaha
+"Harganya naik ya, kok sekarang lebih mahal",keluhan,ds_tulis_tangan,ds-295,keluhan_saran
+Ada cashback atau poin member?,tanya_promo,ds_tulis_tangan,ds-296,promo
+Mohon porsi nasi gorengnya diperbanyak,keluhan,ds_tulis_tangan,ds-302,keluhan_saran
+Rekomendasi minuman manis yang nggak bikin eneg dong,tanya_rekomendasi,ds_tulis_tangan,ds-303,menu_harga
+Rekomendasi buku yang bagus dong,di_luar_konteks,ds_tulis_tangan,ds-307,lainnya
+"Pelayanannya bagus, tapi minumannya agak lama datangnya",keluhan,ds_tulis_tangan,ds-314,keluhan_saran
+Kisaran harga makanan di sini berapa ya?,tanya_harga,ds_tulis_tangan,ds-317,menu_harga
+Jam buka pas bulan puasa berubah nggak?,tanya_jam_operasional,ds_tulis_tangan,ds-325,info_usaha
+Hari ini ada promo apa?,tanya_promo,ds_tulis_tangan,ds-327,promo
+Pisang goreng ada varian apa aja kak?,tanya_menu,ds_tulis_tangan,ds-330,menu_harga
+Ada paket makan malam?,tanya_promo,ds_tulis_tangan,ds-348,promo
+Kalau mau pesan dari rumah gimana caranya?,tanya_cara_pesan,ds_tulis_tangan,ds-353,info_usaha
+Promo yang lagi aktif apa aja ya,tanya_promo,ds_tulis_tangan,ds-354,promo
+Saya mau komplain soal pesanan tadi malam,keluhan,ds_tulis_tangan,ds-361,keluhan_saran
+Kapan Piala Dunia berikutnya?,di_luar_konteks,ds_tulis_tangan,ds-365,lainnya
+Promo tahun baru mulai kapan?,tanya_promo,ds_tulis_tangan,ds-367,promo
+"Kak, ada promo beli dua gratis satu?",tanya_promo,ds_tulis_tangan,ds-374,promo
+Ceritain lelucon dong,di_luar_konteks,ds_tulis_tangan,ds-378,lainnya
+Tolong tambahkan pilihan ukuran gelas,keluhan,ds_tulis_tangan,ds-385,keluhan_saran
+Minuman paling murah apa?,tanya_harga,ds_tulis_tangan,ds-386,menu_harga
+Kopi susu lagi promo nggak?,tanya_promo,ds_tulis_tangan,ds-389,promo
+Cireng harganya berapa?,tanya_harga,ds_tulis_tangan,ds-392,menu_harga
+Promonya sampai tanggal berapa?,tanya_promo,ds_tulis_tangan,ds-397,promo
+Promo kemerdekaan mulai tanggal berapa?,tanya_promo,ds_tulis_tangan,ds-398,promo
+Gimana cara lihat menu di website?,tanya_cara_pesan,ds_tulis_tangan,ds-399,info_usaha
+Americano berapa ya?,tanya_harga,ds_tulis_tangan,ds-400,menu_harga
+Boleh bawa laptop buat nugas?,tanya_lokasi,ds_tulis_tangan,ds-404,info_usaha
+Mie-nya bisa pakai telur nggak?,tanya_menu,ds_tulis_tangan,ds-407,menu_harga
+Apakah ada cabang lain?,tanya_lokasi,ds_tulis_tangan,ds-414,info_usaha
+Selamat malam,sapaan,ds_tulis_tangan,ds-415,lainnya
+Menu terbarunya apa?,tanya_menu,ds_tulis_tangan,ds-421,menu_harga
+Saya dikasih kembalian kurang,keluhan,ds_tulis_tangan,ds-428,keluhan_saran
+"Minumannya kurang manis, tolong dicek ya",keluhan,ds_tulis_tangan,ds-433,keluhan_saran
+Musiknya terlalu keras,keluhan,ds_tulis_tangan,ds-459,keluhan_saran
+Ada bonus kalau beli paket?,tanya_promo,ds_tulis_tangan,ds-462,promo
+Tutupnya jam berapa kak?,tanya_jam_operasional,ds_tulis_tangan,ds-464,info_usaha
+Kentang gorengnya kurang renyah,keluhan,ds_tulis_tangan,ds-467,keluhan_saran
+"Usul, tambah menu vegetarian",keluhan,ds_tulis_tangan,ds-471,keluhan_saran
+Lokasinya dekat apa ya?,tanya_lokasi,ds_tulis_tangan,ds-472,info_usaha
+Ada menu yang ringan buat ngemil sore?,tanya_menu,ds_tulis_tangan,ds-490,menu_harga
+"Kak, menu kopi yang paling laris apa?",tanya_rekomendasi,ds_tulis_tangan,ds-491,menu_harga
+Ok,sapaan,ds_tulis_tangan,ds-493,lainnya
+Es kopinya terlalu encer,keluhan,ds_tulis_tangan,ds-495,keluhan_saran
+Ajarin aku main gitar dong,di_luar_konteks,ds_tulis_tangan,ds-500,lainnya
+Kapan ada promo lagi?,tanya_promo,ds_tulis_tangan,ds-501,promo
+Ada makanan berat selain nasi goreng?,tanya_menu,ds_tulis_tangan,ds-502,menu_harga
+Kalau pesan lewat website harus bayar di mana?,tanya_cara_pesan,ds_tulis_tangan,ds-506,info_usaha
+Hari ini tanggal berapa?,di_luar_konteks,ds_tulis_tangan,ds-511,lainnya
+Kamu bisa bahasa Inggris?,di_luar_konteks,ds_tulis_tangan,ds-515,lainnya
+Toiletnya kurang bersih,keluhan,ds_tulis_tangan,ds-517,keluhan_saran
+Ada diskon buat pelajar atau mahasiswa?,tanya_promo,ds_tulis_tangan,ds-520,promo
+Boleh bawa hewan peliharaan?,tanya_lokasi,ds_tulis_tangan,ds-526,info_usaha
+Ada cake atau dessert nggak?,tanya_menu,ds_tulis_tangan,ds-536,menu_harga
+Promonya sudah berakhir ya?,tanya_promo,ds_tulis_tangan,ds-539,promo
+Ada paket buat berdua?,tanya_promo,ds_tulis_tangan,ds-542,promo
+Boleh minta daftar menu lengkapnya?,tanya_menu,ds_tulis_tangan,ds-545,menu_harga
+Tolong hitung 15 dikali 12,di_luar_konteks,ds_tulis_tangan,ds-548,lainnya
+Saran: bikin menu paket belajar buat mahasiswa,keluhan,ds_tulis_tangan,ds-559,keluhan_saran
+Link website buat pesan di mana?,tanya_cara_pesan,ds_tulis_tangan,ds-561,info_usaha
+Cara bikin website gimana?,di_luar_konteks,ds_tulis_tangan,ds-564,lainnya
+Promo valentine tahun ini ada nggak?,tanya_promo,ds_tulis_tangan,ds-565,promo
+Lagu apa yang lagi hits?,di_luar_konteks,ds_tulis_tangan,ds-566,lainnya
+"Butuh kopi yang nggak terlalu pahit, apa ya?",tanya_rekomendasi,ds_tulis_tangan,ds-579,menu_harga
+Buka jam berapa?,tanya_jam_operasional,ds_tulis_tangan,ds-580,info_usaha
+Lampunya terlalu redup buat baca,keluhan,ds_tulis_tangan,ds-588,keluhan_saran
+Aku lagi sedih nih,di_luar_konteks,ds_tulis_tangan,ds-597,lainnya

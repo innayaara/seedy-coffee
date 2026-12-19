@@ -1,4 +1,4 @@
-"""Melatih model klasifikasi intent (TF-IDF + Logistic Regression).
+"""Melatih model klasifikasi intent (TF-IDF kata + karakter, Logistic Regression).
 
 Pemakaian (dari folder services/ai, venv aktif):
     python -m app.ml.train
@@ -18,7 +18,7 @@ import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
 
 from app.core.config import REPO_ROOT, SERVICE_DIR
 from app.ml.intents import ALL_INTENTS
@@ -52,13 +52,23 @@ def read_dataset(path: Path) -> tuple[list[str], list[str]]:
             labels.append(intent)
     return texts, labels
 
+def build_features() -> FeatureUnion:
+    """TF-IDF kata (unigram+bigram) digabung TF-IDF karakter 2-5. Fitur karakter membuat model
+    tahan terhadap singkatan dan salah ketik ("kfe", "fench fries") yang umum di chat pelanggan."""
+    return FeatureUnion(
+        [
+            ("kata", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
+            ("karakter", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True)),
+        ]
+    )
+
 def build_pipeline() -> Pipeline:
     return Pipeline(
         [
-            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
+            ("tfidf", build_features()),
             # LogisticRegression dipilih karena menyediakan predict_proba untuk confidence.
             # C=10: dengan C=1 (default) confidence terlalu rendah dan pertanyaan sah ikut ditolak.
-            ("clf", LogisticRegression(C=10, max_iter=2000, class_weight="balanced")),
+            ("clf", LogisticRegression(C=10, max_iter=3000, class_weight="balanced")),
         ]
     )
 

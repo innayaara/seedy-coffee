@@ -1,13 +1,11 @@
-"""Membuat dataset intent SINTETIS (ditulis AI Engineer) untuk 10 intent di docs/contracts/intent-taxonomy.md.
+"""Membuat data AUGMENTASI intent (ditulis AI Engineer) untuk 10 intent di docs/contracts/intent-taxonomy.md.
 
-Dipakai sementara sampai dataset berlabel dari Data Science tersedia. Jalankan dari root repo:
+Data ini TIDAK dipakai sebagai data uji. Fungsinya menambah data latih untuk intent yang tipis di dataset
+Data Science (sapaan, tanya_rekomendasi, dll.). Digabung oleh scripts/build_intent_dataset_from_ds.py.
     python scripts/build_synthetic_dataset.py
-Output: data/processed/intents_train.csv dan intents_test.csv (kolom: text,intent,source,group).
-Pemisahan train/test berdasarkan kolom group (hash), supaya kalimat dari template yang sama
-tidak muncul di kedua file.
+Output: data/processed/augmentasi_ai.csv (kolom: text,intent,source,group).
 """
 import csv
-import hashlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "processed"
@@ -48,27 +46,22 @@ TEMPLATES = {
     "tanya_rekomendasi": ["{m} enak ga", "kalau {m} enak diminum yang mana", "rekomen {m} yang bagus dong"],
 }
 
-def split_of(group: str) -> str:
-    return "test" if int(hashlib.md5(group.encode()).hexdigest(), 16) % 5 == 0 else "train"
-
 def main() -> None:
     merge_extra()
     rows = []
     for intent, blob in HAND.items():
         for i, text in enumerate(blob.split("|")):
-            rows.append((text.strip(), intent, "tulis_tangan_ai", f"{intent}-h{i}"))
+            rows.append((text.strip(), intent, "ai_augmentasi", f"aug-{intent}-h{i}"))
     for intent, patterns in TEMPLATES.items():
         for t_idx, pattern in enumerate(patterns):
             for m in MENUS:
-                rows.append((pattern.format(m=m), intent, "template_ai", f"{intent}-t{t_idx}"))
+                rows.append((pattern.format(m=m), intent, "ai_augmentasi", f"aug-{intent}-t{t_idx}"))
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in ("train", "test"):
-        part = [r for r in rows if split_of(r[3]) == name]
-        with (OUT / f"intents_{name}.csv").open("w", encoding="utf-8", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["text", "intent", "source", "group"])
-            w.writerows(part)
-        print(name, len(part))
+    with (OUT / "augmentasi_ai.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["text", "intent", "source", "group"])
+        w.writerows(rows)
+    print("augmentasi_ai.csv", len(rows))
 
 if __name__ == "__main__":
     main()

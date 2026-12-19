@@ -1,35 +1,49 @@
 # Perbandingan model klasifikasi intent
 
-Data latih: 559 kalimat, data uji: 111 kalimat. Fitur: TF-IDF unigram+bigram.
+Data latih: 1133 kalimat. Data uji: 120 kalimat (dipisahkan, tidak dipakai melatih).
+Fitur: TF-IDF kata (unigram+bigram) digabung TF-IDF karakter 2-5. Fitur dan preprocessing sama untuk semua model.
 Metrik utama: macro-F1 (setiap intent berbobot sama, jadi intent kecil tidak tertutup intent besar).
 
-| Model | CV macro-F1 (5-fold, rata-rata) | Simpangan | Test macro-F1 |
-| --- | --- | --- | --- |
-| Logistic Regression | 0.818 | 0.026 | 0.796 |
-| Linear SVM (terkalibrasi) | 0.813 | 0.028 | 0.784 |
-| Complement Naive Bayes | 0.799 | 0.059 | 0.741 |
+## 1. Perbandingan model (data uji)
 
-## Laporan per intent (data uji)
+| Model | Test macro-F1 (10 intent) | Accuracy | Test macro-F1 (5 intent label DS) |
+| --- | --- | --- | --- |
+| Complement Naive Bayes | 0.802 | 0.808 | 0.831 |
+| Logistic Regression | 0.792 | 0.825 | 0.850 |
+| Linear SVM (terkalibrasi) | 0.771 | 0.783 | 0.819 |
+
+## 2. Pengaruh augmentasi data
+
+Data DS saja: 480 kalimat. Data DS + augmentasi AI Engineer: 1133 kalimat.
+Data uji sama (tulisan tangan DS).
+
+| Model | Hanya data DS | DS + augmentasi | Selisih |
+| --- | --- | --- | --- |
+| Logistic Regression | 0.639 | 0.792 | +0.153 |
+| Linear SVM (terkalibrasi) | 0.626 | 0.771 | +0.145 |
+| Complement Naive Bayes | 0.575 | 0.802 | +0.227 |
+
+## 3. Laporan per intent (data uji)
 
 ### Logistic Regression
 
 ```
                        precision    recall  f1-score   support
 
-      di_luar_konteks       0.43      0.55      0.48        11
-              keluhan       0.85      0.79      0.81        14
-               sapaan       1.00      0.71      0.83         7
-     tanya_cara_pesan       0.67      0.89      0.76         9
-          tanya_harga       0.75      0.67      0.71         9
-tanya_jam_operasional       1.00      1.00      1.00         8
-         tanya_lokasi       0.75      0.82      0.78        11
-           tanya_menu       0.86      0.78      0.82        23
-          tanya_promo       1.00      1.00      1.00         8
-    tanya_rekomendasi       0.80      0.73      0.76        11
+      di_luar_konteks       0.76      0.76      0.76        21
+              keluhan       0.90      0.75      0.82        24
+               sapaan       1.00      0.33      0.50         3
+     tanya_cara_pesan       0.90      0.90      0.90        10
+          tanya_harga       0.70      1.00      0.82         7
+tanya_jam_operasional       1.00      1.00      1.00         5
+         tanya_lokasi       0.60      0.67      0.63         9
+           tanya_menu       0.83      0.77      0.80        13
+          tanya_promo       0.96      0.96      0.96        24
+    tanya_rekomendasi       0.57      1.00      0.73         4
 
-             accuracy                           0.78       111
-            macro avg       0.81      0.79      0.80       111
-         weighted avg       0.80      0.78      0.79       111
+             accuracy                           0.82       120
+            macro avg       0.82      0.81      0.79       120
+         weighted avg       0.84      0.82      0.82       120
 ```
 
 ### Linear SVM (terkalibrasi)
@@ -37,20 +51,20 @@ tanya_jam_operasional       1.00      1.00      1.00         8
 ```
                        precision    recall  f1-score   support
 
-      di_luar_konteks       0.43      0.55      0.48        11
-              keluhan       0.85      0.79      0.81        14
-               sapaan       1.00      0.71      0.83         7
-     tanya_cara_pesan       0.73      0.89      0.80         9
-          tanya_harga       0.71      0.56      0.62         9
-tanya_jam_operasional       1.00      1.00      1.00         8
-         tanya_lokasi       0.75      0.82      0.78        11
-           tanya_menu       0.82      0.78      0.80        23
-          tanya_promo       0.89      1.00      0.94         8
-    tanya_rekomendasi       0.80      0.73      0.76        11
+      di_luar_konteks       0.83      0.71      0.77        21
+              keluhan       0.89      0.67      0.76        24
+               sapaan       1.00      0.67      0.80         3
+     tanya_cara_pesan       0.88      0.70      0.78        10
+          tanya_harga       0.64      1.00      0.78         7
+tanya_jam_operasional       1.00      1.00      1.00         5
+         tanya_lokasi       0.55      0.67      0.60         9
+           tanya_menu       0.69      0.69      0.69        13
+          tanya_promo       0.96      0.96      0.96        24
+    tanya_rekomendasi       0.40      1.00      0.57         4
 
-             accuracy                           0.77       111
-            macro avg       0.80      0.78      0.78       111
-         weighted avg       0.79      0.77      0.78       111
+             accuracy                           0.78       120
+            macro avg       0.78      0.81      0.77       120
+         weighted avg       0.82      0.78      0.79       120
 ```
 
 ### Complement Naive Bayes
@@ -58,23 +72,20 @@ tanya_jam_operasional       1.00      1.00      1.00         8
 ```
                        precision    recall  f1-score   support
 
-      di_luar_konteks       0.42      0.45      0.43        11
-              keluhan       0.91      0.71      0.80        14
-               sapaan       1.00      0.57      0.73         7
-     tanya_cara_pesan       0.70      0.78      0.74         9
-          tanya_harga       0.70      0.78      0.74         9
-tanya_jam_operasional       0.89      1.00      0.94         8
-         tanya_lokasi       0.75      0.82      0.78        11
-           tanya_menu       0.70      0.70      0.70        23
-          tanya_promo       0.80      1.00      0.89         8
-    tanya_rekomendasi       0.70      0.64      0.67        11
+      di_luar_konteks       0.93      0.62      0.74        21
+              keluhan       0.83      0.79      0.81        24
+               sapaan       1.00      1.00      1.00         3
+     tanya_cara_pesan       0.82      0.90      0.86        10
+          tanya_harga       0.78      1.00      0.88         7
+tanya_jam_operasional       1.00      1.00      1.00         5
+         tanya_lokasi       0.57      0.44      0.50         9
+           tanya_menu       0.77      0.77      0.77        13
+          tanya_promo       0.86      1.00      0.92        24
+    tanya_rekomendasi       0.43      0.75      0.55         4
 
-             accuracy                           0.73       111
-            macro avg       0.76      0.74      0.74       111
-         weighted avg       0.74      0.73      0.73       111
+             accuracy                           0.81       120
+            macro avg       0.80      0.83      0.80       120
+         weighted avg       0.82      0.81      0.80       120
 ```
 
-## Alasan pemilihan model
-
-TODO (diisi AI Engineer setelah dataset Data Science dipakai): sebutkan model terpilih,
-selisih skor, dan alasan lain (kebutuhan predict_proba untuk confidence, kecepatan, ukuran).
+Alasan pemilihan model dan penjelasannya ada di README utama, bagian 5.

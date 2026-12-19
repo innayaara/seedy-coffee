@@ -2,10 +2,11 @@ from functools import lru_cache
 
 from app.core.config import SERVICE_DIR
 from app.ml import intents
-from app.schemas.chat import ChatContext, ChatRequest
+from app.schemas.chat import ChatContext, ChatRequest, MenuContext
+from app.services.retrieval import select_menus
 
 SYSTEM_PROMPT_PATH = SERVICE_DIR / "app" / "prompts" / "system_prompt.md"
-MAX_MENUS_IN_PROMPT = 80
+MAX_MENUS_IN_PROMPT = 150
 HISTORY_IN_PROMPT = 6
 
 _DAY_NAMES = {
@@ -19,6 +20,9 @@ _DAY_NAMES = {
 }
 
 _MENU_INTENTS = {intents.TANYA_MENU, intents.TANYA_HARGA, intents.TANYA_REKOMENDASI}
+# Untuk dua intent ini cukup menu yang relevan dengan pertanyaan (retrieval).
+# Rekomendasi tetap menerima seluruh menu agar LLM bisa memilih.
+_RETRIEVAL_INTENTS = {intents.TANYA_MENU, intents.TANYA_HARGA}
 _BUSINESS_INTENTS = {intents.TANYA_LOKASI, intents.TANYA_JAM_OPERASIONAL, intents.TANYA_CARA_PESAN}
 
 
@@ -31,8 +35,9 @@ def _rupiah(amount: int) -> str:
     return "Rp " + f"{amount:,}".replace(",", ".")
 
 
-def format_menus(context: ChatContext) -> str:
-    available = [m for m in context.menus if m.is_available][:MAX_MENUS_IN_PROMPT]
+def format_menus(context: ChatContext, menus: list[MenuContext] | None = None) -> str:
+    source = context.menus if menus is None else menus
+    available = [m for m in source if m.is_available][:MAX_MENUS_IN_PROMPT]
     if not available:
         return "Daftar menu: (tidak ada data)"
     lines = []
@@ -83,8 +88,10 @@ def format_business(context: ChatContext) -> str:
     return "\n".join(lines)
 
 
-def select_context(intent: str, context: ChatContext) -> str:
+def select_context(intent: str, context: ChatContext, message: str = "") -> str:
     """Memilih potongan konteks yang relevan dengan intent, supaya prompt tetap ringkas."""
+    if intent in _RETRIEVAL_INTENTS and message:
+        return format_menus(context, select_menus(message, context.menus))
     if intent in _MENU_INTENTS:
         return format_menus(context)
     if intent == intents.TANYA_PROMO:
@@ -110,7 +117,7 @@ def build_prompt(
             (format_menus(context), format_promotions(context), format_business(context))
         )
     else:
-        context_text = select_context(intent, context)
+        context_text = select_context(intent, context, message)
 
     return (
         f"<konteks>\n{context_text}\n</konteks>\n\n"
