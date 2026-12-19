@@ -17,10 +17,9 @@ class Settings(BaseSettings):
     ai_internal_key: str = ""
 
     gemini_api_key: str = ""
-    llm_model: str = "gemini-2.5-flash"
+    llm_model: str = "gemini-3.5-flash-lite"
     llm_timeout_seconds: float = 12.0
     llm_max_output_tokens: int = 400
-    llm_temperature: float = 0.3
 
     intent_model_path: Path = Path("models/intent_model_v1.joblib")
     intent_confidence_threshold: float = 0.55

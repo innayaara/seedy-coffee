@@ -1,10 +1,10 @@
-"""Melatih model klasifikasi intent (TF-IDF + Logistic Regression).
+"""Melatih model klasifikasi intent (TF-IDF kata + karakter, Logistic Regression).
 
 Pemakaian (dari folder services/ai, venv aktif):
     python -m app.ml.train
     python -m app.ml.train --train ../../data/processed/intents_train.csv --out models/intent_model_v1.joblib
 
-Dataset: CSV dengan kolom `text,intent` (lihat docs/data/data-dictionary.md).
+Dataset: CSV dengan kolom text,intent (lihat docs/data/data-dictionary.md).
 """
 
 import argparse
@@ -18,7 +18,7 @@ import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
 
 from app.core.config import REPO_ROOT, SERVICE_DIR
 from app.ml.intents import ALL_INTENTS
@@ -28,7 +28,6 @@ DEFAULT_TRAIN = REPO_ROOT / "data" / "processed" / "intents_train.csv"
 DEFAULT_TEST = REPO_ROOT / "data" / "processed" / "intents_test.csv"
 DEFAULT_OUT = SERVICE_DIR / "models" / "intent_model_v1.joblib"
 MODEL_VERSION = "v1"
-
 
 def read_dataset(path: Path) -> tuple[list[str], list[str]]:
     if not path.exists():
@@ -53,16 +52,25 @@ def read_dataset(path: Path) -> tuple[list[str], list[str]]:
             labels.append(intent)
     return texts, labels
 
+def build_features() -> FeatureUnion:
+    """TF-IDF kata (unigram+bigram) digabung TF-IDF karakter 2-5. Fitur karakter membuat model
+    tahan terhadap singkatan dan salah ketik ("kfe", "fench fries") yang umum di chat pelanggan."""
+    return FeatureUnion(
+        [
+            ("kata", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
+            ("karakter", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True)),
+        ]
+    )
 
 def build_pipeline() -> Pipeline:
     return Pipeline(
         [
-            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)),
-            # LogisticRegression dipilih karena menyediakan predict_proba untuk confidence
-            ("clf", LogisticRegression(max_iter=1000, class_weight="balanced")),
+            ("tfidf", build_features()),
+            # LogisticRegression dipilih karena menyediakan predict_proba untuk confidence.
+            # C=10: dengan C=1 (default) confidence terlalu rendah dan pertanyaan sah ikut ditolak.
+            ("clf", LogisticRegression(C=10, max_iter=3000, class_weight="balanced")),
         ]
     )
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Latih model intent Asisten Seedy")
@@ -105,7 +113,6 @@ def main() -> None:
     metrics_path = args.out.with_suffix(".metrics.json")
     metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Model disimpan: {args.out}\nMetrik: {metrics_path}")
-
 
 if __name__ == "__main__":
     try:
