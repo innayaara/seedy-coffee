@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import AnyHttpUrl, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_DIR = Path(__file__).resolve().parents[2]  # services/ai
@@ -18,10 +18,13 @@ class Settings(BaseSettings):
 
     ai_internal_key: str = ""
 
+    llm_provider: Literal["gemini", "ollama"] = "gemini"
     gemini_api_key: str = ""
     llm_model: str = "gemini-3.5-flash-lite"
-    llm_timeout_seconds: float = 12.0
-    llm_max_output_tokens: int = 400
+    llm_timeout_seconds: float = Field(default=12.0, gt=0)
+    llm_max_output_tokens: int = Field(default=400, gt=0)
+    ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
+    ollama_model: str = Field(default="qwen2.5:3b", min_length=1)
 
     intent_model_path: Path = Path("models/intent_model_v1.joblib")
     intent_confidence_threshold: float = 0.55
@@ -40,7 +43,7 @@ class Settings(BaseSettings):
 
     @property
     def llm_configured(self) -> bool:
-        return bool(self.gemini_api_key)
+        return self.llm_provider == "ollama" or bool(self.gemini_api_key)
 
 
 @lru_cache

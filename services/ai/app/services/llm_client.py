@@ -2,17 +2,58 @@ import asyncio
 import logging
 from typing import Protocol
 
+import httpx
+
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
 
 
 class LLMError(Exception):
-    """Gagal mendapat jawaban dari LLM (timeout, API error, atau jawaban kosong)."""
+    """Gagal mendapat jawaban dari model generatif."""
 
 
 class LLMClient(Protocol):
     async def generate(self, system_instruction: str, prompt: str) -> str: ...
+
+
+class OllamaClient:
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
+
+    async def generate(self, system_instruction: str, prompt: str) -> str:
+        settings = self._settings
+        url = f"{str(settings.ollama_base_url).rstrip('/')}/api/chat"
+        payload = {
+            "model": settings.ollama_model,
+            "messages": [
+                {"role": "system", "content": system_instruction},
+                {"role": "user", "content": prompt},
+            ],
+            "stream": False,
+            "options": {"num_predict": settings.llm_max_output_tokens},
+        }
+        try:
+            async with httpx.AsyncClient(timeout=None, trust_env=False) as client:
+                response = await asyncio.wait_for(
+                    client.post(url, json=payload), timeout=settings.llm_timeout_seconds
+                )
+            response.raise_for_status()
+            body = response.json()
+        except TimeoutError as exc:
+            raise LLMError("Ollama timeout") from exc
+        except httpx.HTTPStatusError as exc:
+            raise LLMError(f"Ollama HTTP {exc.response.status_code}") from exc
+        except httpx.RequestError as exc:
+            raise LLMError("Ollama tidak dapat dihubungi") from exc
+        except ValueError as exc:
+            raise LLMError("Format respons Ollama tidak valid") from exc
+
+        message = body.get("message") if isinstance(body, dict) else None
+        text = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(text, str) or not text.strip():
+            raise LLMError("Ollama mengembalikan jawaban kosong")
+        return text.strip()
 
 
 class GeminiClient:

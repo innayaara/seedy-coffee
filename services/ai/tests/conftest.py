@@ -3,6 +3,7 @@ import os
 # Harus di-set SEBELUM modul app diimpor (Settings dibaca dari environment).
 os.environ["AI_INTERNAL_KEY"] = "test-key"
 os.environ["GEMINI_API_KEY"] = ""
+os.environ["LLM_PROVIDER"] = "gemini"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

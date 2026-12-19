@@ -10,7 +10,7 @@ from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.services.chat_orchestrator import ChatOrchestrator
 from app.services.intent_service import IntentService
-from app.services.llm_client import GeminiClient
+from app.services.llm_client import GeminiClient, LLMClient, OllamaClient
 from app.services.vector_retrieval import ChromaMenuRetriever
 
 logger = logging.getLogger(__name__)
@@ -34,8 +34,11 @@ async def lifespan(app: FastAPI):
         logger.warning("AI_INTERNAL_KEY kosong: semua request akan ditolak (401).")
     if not settings.llm_configured:
         logger.warning("GEMINI_API_KEY kosong: jawaban LLM akan memakai fallback.")
+    elif settings.rag_mode == "chroma" and not settings.gemini_api_key:
+        logger.warning("GEMINI_API_KEY kosong: retrieval Chroma akan memakai konteks lokal.")
 
     gemini = GeminiClient(settings)
+    llm: LLMClient = OllamaClient(settings) if settings.llm_provider == "ollama" else gemini
     menu_retriever = None
     if settings.rag_mode == "chroma":
         menu_retriever = ChromaMenuRetriever(
@@ -45,11 +48,13 @@ async def lifespan(app: FastAPI):
             timeout=settings.rag_timeout_seconds,
         ).retrieve
     logger.info("Mode retrieval menu: %s", settings.rag_mode)
+    model = settings.ollama_model if settings.llm_provider == "ollama" else settings.llm_model
+    logger.info("Provider generasi: %s (model=%s)", settings.llm_provider, model)
 
     app.state.intent_service = intent_service
     app.state.orchestrator = ChatOrchestrator(
         classifier=intent_service,
-        llm=gemini,
+        llm=llm,
         confidence_threshold=settings.intent_confidence_threshold,
         max_message_length=settings.max_message_length,
         menu_retriever=menu_retriever,

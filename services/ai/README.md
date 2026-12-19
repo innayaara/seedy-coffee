@@ -61,6 +61,28 @@ utuh dalam batas prompt. Jika Chroma atau embedding gagal, chatbot kembali ke ko
 Coba pertanyaan harga yang menyebut satu menu tersedia. Log `Retrieval Chroma memilih ... menu`
 menunjukkan retrieval Chroma berhasil, sedangkan `source=llm` menunjukkan jawaban generatif berhasil.
 
+## Model generatif lokal (Ollama)
+
+`LLM_PROVIDER=gemini` memilih Gemini dan merupakan mode bawaan. Untuk memakai SLM lokal, jalankan
+server Ollama, pastikan `ollama list` menampilkan model yang dipilih, lalu isi `services/ai/.env`:
+
+```env
+LLM_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen2.5:3b
+```
+
+Jika model belum ada, jalankan `ollama pull qwen2.5:3b`. Untuk memuat model sebelum tes web,
+jalankan `ollama run qwen2.5:3b "Balas dengan kata siap."`. Setelah mengubah `.env`, restart FastAPI.
+Ollama menerima system prompt dan konteks yang sama melalui [`/api/chat`](https://docs.ollama.com/api/chat).
+Atur `LLM_TIMEOUT_SECONDS` dan beri cadangan di `AI_TIMEOUT_MS` pada Express, terutama saat Ollama
+memuat model pada permintaan pertama. Jika Ollama gagal, chatbot memakai jawaban cadangan.
+
+Mode generatif dan retrieval dipilih secara terpisah. `ollama` + `tfidf` dapat berjalan tanpa API key
+Gemini. `ollama` + `chroma` masih memakai Gemini Embedding 2 untuk pencarian, dengan jawaban disusun
+Ollama. Untuk demo tim, jalankan Ollama di mesin yang bisa dijangkau FastAPI dan isi URL-nya di
+`OLLAMA_BASE_URL`.
+
 ## Pelatihan intent
 
 1. Isi `data/processed/intents_train.csv` dan `intents_test.csv` (Data Science).
