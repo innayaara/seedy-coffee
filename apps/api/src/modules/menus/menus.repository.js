@@ -1,3 +1,4 @@
+
 import { db } from '../../config/db.js';
 
 const SELECT_COLUMNS = [
@@ -23,15 +24,24 @@ const publicBase = () =>
     .where('menus.isAvailable', true)
     .where('categories.isActive', true);
 
+/** Menu dengan gambar diprioritaskan sebelum pagination. */
 export async function findPublicList({ categoryId, search, limit, offset }) {
   const query = publicBase();
+
   if (categoryId) query.where('menus.categoryId', categoryId);
   if (search) query.where('menus.name', 'like', `%${escapeLike(search)}%`);
 
   const countRow = await query.clone().count({ total: '*' }).first();
+
   const rows = await query
     .clone()
     .select(SELECT_COLUMNS)
+    .orderByRaw(`
+      CASE
+        WHEN menus.image_url IS NULL OR TRIM(menus.image_url) = '' THEN 1
+        ELSE 0
+      END ASC
+    `)
     .orderBy([
       { column: 'categories.sortOrder', order: 'asc' },
       { column: 'menus.name', order: 'asc' },
@@ -55,26 +65,35 @@ export async function findAllAvailable() {
       { column: 'categories.sortOrder', order: 'asc' },
       { column: 'menus.name', order: 'asc' },
     ]);
+
   return rows.map(toMenu);
 }
 
 /** Dipakai modul orders untuk menghitung harga dari database. */
 export async function findAvailableByIds(ids) {
   if (ids.length === 0) return [];
-  const rows = await publicBase().whereIn('menus.id', ids).select(SELECT_COLUMNS);
+
+  const rows = await publicBase()
+    .whereIn('menus.id', ids)
+    .select(SELECT_COLUMNS);
+
   return rows.map(toMenu);
 }
 
 // ---- Admin: semua menu yang belum dihapus, termasuk yang tidak tersedia ----
 const adminBase = () =>
-  db('menus').join('categories', 'categories.id', 'menus.categoryId').whereNull('menus.deletedAt');
+  db('menus')
+    .join('categories', 'categories.id', 'menus.categoryId')
+    .whereNull('menus.deletedAt');
 
 export async function findAdminList({ categoryId, search, limit, offset }) {
   const query = adminBase();
+
   if (categoryId) query.where('menus.categoryId', categoryId);
   if (search) query.where('menus.name', 'like', `%${escapeLike(search)}%`);
 
   const countRow = await query.clone().count({ total: '*' }).first();
+
   const rows = await query
     .clone()
     .select(SELECT_COLUMNS)
@@ -98,7 +117,8 @@ export async function insert(data) {
   return id;
 }
 
-export const update = (id, data) => db('menus').where({ id }).whereNull('deletedAt').update(data);
+export const update = (id, data) =>
+  db('menus').where({ id }).whereNull('deletedAt').update(data);
 
 export const setAvailability = (id, isAvailable) =>
   db('menus').where({ id }).whereNull('deletedAt').update({ isAvailable });

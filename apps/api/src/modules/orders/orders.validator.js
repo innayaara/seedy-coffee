@@ -1,3 +1,4 @@
+
 import Joi from 'joi';
 import { ORDER_STATUS, ORDER_TYPE } from '../../config/constants.js';
 import { paginationQuery } from '../../utils/commonValidators.js';
@@ -21,6 +22,9 @@ export const createOrderBody = Joi.object({
       Joi.object({
         menuId: Joi.number().integer().positive().required(),
         quantity: Joi.number().integer().min(1).max(99).required(),
+        size: Joi.string().valid('regular', 'large').allow(null),
+        sugarLevel: Joi.string().valid('normal', 'less').allow(null),
+        iceLevel: Joi.string().valid('normal', 'less').allow(null),
         notes: Joi.string().trim().max(255).allow('', null),
       }),
     )
@@ -28,7 +32,6 @@ export const createOrderBody = Joi.object({
     .max(50)
     .required(),
 })
-  // Dine-in wajib punya nomor meja
   .when(Joi.object({ orderType: ORDER_TYPE.DINE_IN }).unknown(), {
     then: Joi.object({ tableNumber: Joi.string().trim().min(1).max(10).required() }),
   });
@@ -43,11 +46,9 @@ const dateOnly = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/);
 
 export const dashboardListQuery = Joi.object({
   status: Joi.string().valid(...statuses),
-  // Cari berdasarkan kode pesanan atau nama pelanggan
   search: Joi.string().trim().max(60),
   dateFrom: dateOnly,
   dateTo: dateOnly,
-  // Antrean aktif paling bbenak diurutkan dari yang terlama
   sort: Joi.string().valid('newest', 'oldest').default('newest'),
   ...paginationQuery,
 });

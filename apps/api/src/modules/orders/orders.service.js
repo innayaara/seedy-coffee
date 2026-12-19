@@ -1,3 +1,4 @@
+
 import { env } from '../../config/env.js';
 import { ERROR_CODES, ORDER_STATUS, ORDER_TYPE } from '../../config/constants.js';
 import { AppError } from '../../utils/AppError.js';
@@ -12,6 +13,7 @@ import * as ordersRepository from './orders.repository.js';
 
 const MAX_CODE_ATTEMPTS = 5;
 const MAX_QTY_PER_ITEM = 99;
+const LARGE_PRICE_EXTRA = 5000;
 
 const toItem = (item) => ({
   menuId: item.menuId,
@@ -20,9 +22,11 @@ const toItem = (item) => ({
   quantity: item.quantity,
   subtotal: item.subtotal,
   notes: item.notes ?? null,
+  size: item.size ?? null,
+  sugarLevel: item.sugarLevel ?? null,
+  iceLevel: item.iceLevel ?? null,
 });
 
-/** Tampilan untuk pelanggan: tanpa nomor HP dan data internal staf. */
 const toPublicOrder = (order) => ({
   orderCode: order.orderCode,
   customerName: order.customerName,
@@ -36,7 +40,6 @@ const toPublicOrder = (order) => ({
   updatedAt: order.updatedAt,
 });
 
-/** Tampilan untuk dashboard staf/admin. */
 const toDashboardOrder = (order) => ({
   id: order.id,
   ...toPublicOrder(order),
@@ -45,19 +48,39 @@ const toDashboardOrder = (order) => ({
   handledByName: order.handledByName ?? null,
 });
 
-/** Menggabungkan baris item dengan menu yang sama (jumlah dijumlah, catatan digabung). */
+/**
+ * Menggabungkan item hanya jika menu dan semua pilihan kustomisasinya sama.
+ */
 function mergeItems(items) {
   const merged = new Map();
+
   for (const item of items) {
-    const note = emptyToNull(item.notes);
-    const existing = merged.get(item.menuId);
+    const normalized = {
+      menuId: item.menuId,
+      quantity: item.quantity,
+      size: item.size ?? null,
+      sugarLevel: item.sugarLevel ?? null,
+      iceLevel: item.iceLevel ?? null,
+      notes: emptyToNull(item.notes),
+    };
+
+    const key = JSON.stringify([
+      normalized.menuId,
+      normalized.size,
+      normalized.sugarLevel,
+      normalized.iceLevel,
+      normalized.notes,
+    ]);
+
+    const existing = merged.get(key);
+
     if (!existing) {
-      merged.set(item.menuId, { menuId: item.menuId, quantity: item.quantity, notes: note });
+      merged.set(key, normalized);
     } else {
-      existing.quantity += item.quantity;
-      existing.notes = [existing.notes, note].filter(Boolean).join('; ') || null;
+      existing.quantity += normalized.quantity;
     }
   }
+
   return [...merged.values()];
 }
 
@@ -65,21 +88,28 @@ function mergeItems(items) {
 export async function create(payload) {
   const lines = mergeItems(payload.items);
 
-  const overLimit = lines.findIndex((l) => l.quantity > MAX_QTY_PER_ITEM);
+  const overLimit = lines.findIndex((line) => line.quantity > MAX_QTY_PER_ITEM);
+
   if (overLimit >= 0) {
     throw AppError.badRequest('Jumlah pesanan terlalu banyak', [
-      { field: 'items', message: `Maksimal ${MAX_QTY_PER_ITEM} porsi per menu` },
+      { field: 'items', message: `Maksimal ${MAX_QTY_PER_ITEM} porsi per varian menu` },
     ]);
   }
 
-  // Harga selalu diambil dari database, bukan dari frontend
-  const menus = await menusService.getAvailableByIds(lines.map((l) => l.menuId));
-  const menuById = new Map(menus.map((m) => [m.id, m]));
+  const menus = await menusService.getAvailableByIds(
+    [...new Set(lines.map((line) => line.menuId))],
+  );
+
+  const menuById = new Map(menus.map((menu) => [menu.id, menu]));
 
   const unavailable = payload.items
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => !menuById.has(item.menuId))
-    .map(({ index }) => ({ field: `items[${index}].menuId`, message: 'Menu tidak tersedia' }));
+    .map(({ index }) => ({
+      field: `items[${index}].menuId`,
+      message: 'Menu tidak tersedia',
+    }));
+
   if (unavailable.length > 0) {
     throw AppError.conflict(
       ERROR_CODES.MENU_UNAVAILABLE,
@@ -90,20 +120,37 @@ export async function create(payload) {
 
   const orderItems = lines.map((line) => {
     const menu = menuById.get(line.menuId);
+
+    // Kustomisasi minuman hanya berlaku untuk kategori Coffee dan Non Coffee.
+    const category = String(menu.categoryName ?? '').toLowerCase();
+    const isDrink = category.includes('coffee');
+
+    const size = isDrink ? line.size ?? 'regular' : null;
+    const sugarLevel = isDrink ? line.sugarLevel ?? 'normal' : null;
+    const iceLevel = isDrink ? line.iceLevel ?? 'normal' : null;
+
+    const unitPrice =
+      menu.price + (isDrink && size === 'large' ? LARGE_PRICE_EXTRA : 0);
+
     return {
       menuId: menu.id,
-      menuName: menu.name, // snapshot
-      unitPrice: menu.price, // snapshot
+      menuName: menu.name,
+      unitPrice,
       quantity: line.quantity,
-      subtotal: menu.price * line.quantity,
+      subtotal: unitPrice * line.quantity,
       notes: line.notes,
+      size,
+      sugarLevel,
+      iceLevel,
     };
   });
-  const totalAmount = orderItems.reduce((sum, item) => sum + item.subtotal, 0);
 
+  const totalAmount = orderItems.reduce((sum, item) => sum + item.subtotal, 0);
   const isDineIn = payload.orderType === ORDER_TYPE.DINE_IN;
+
   for (let attempt = 1; attempt <= MAX_CODE_ATTEMPTS; attempt += 1) {
     const orderCode = generateOrderCode();
+
     try {
       await ordersRepository.createWithItems(
         {
@@ -118,18 +165,23 @@ export async function create(payload) {
         },
         orderItems,
       );
+
       return toPublicOrder(await ordersRepository.findByCode(orderCode));
     } catch (err) {
-      // Kode bentrok (sangat jarang): coba kode lain
       if (!isDuplicateEntry(err) || attempt === MAX_CODE_ATTEMPTS) throw err;
     }
   }
+
   throw new Error('unreachable');
 }
 
 export async function getByCode(orderCode) {
   const order = await ordersRepository.findByCode(orderCode);
-  if (!order) throw AppError.notFound('Pesanan tidak ditemukan. Periksa kembali kodenya.');
+
+  if (!order) {
+    throw AppError.notFound('Pesanan tidak ditemukan. Periksa kembali kodenya.');
+  }
+
   return toPublicOrder(order);
 }
 
@@ -147,6 +199,7 @@ export async function listForDashboard(query) {
     limit,
     offset,
   });
+
   return { items: rows.map(toDashboardOrder), meta: { page, limit, total } };
 }
 
@@ -154,23 +207,27 @@ export const getSummary = () => ordersRepository.countActiveByStatus();
 
 export async function getById(id) {
   const order = await ordersRepository.findById(id);
+
   if (!order) throw AppError.notFound('Pesanan tidak ditemukan');
+
   return toDashboardOrder(order);
 }
 
 export async function updateStatus(id, status, userId) {
   const order = await ordersRepository.findById(id);
+
   if (!order) throw AppError.notFound('Pesanan tidak ditemukan');
 
   assertTransition(order.status, status);
 
   const changed = await ordersRepository.updateStatus(id, order.status, status, userId);
+
   if (changed === 0) {
-    // Staf lain baru saja mengubah status pesanan ini
     throw AppError.conflict(
       ERROR_CODES.INVALID_STATUS_TRANSITION,
       'Status pesanan baru saja berubah. Muat ulang lalu coba lagi.',
     );
   }
+
   return getById(id);
 }
