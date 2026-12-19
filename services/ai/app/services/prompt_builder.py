@@ -88,10 +88,17 @@ def format_business(context: ChatContext) -> str:
     return "\n".join(lines)
 
 
-def select_context(intent: str, context: ChatContext, message: str = "") -> str:
+def select_context(
+    intent: str,
+    context: ChatContext,
+    message: str = "",
+    *,
+    retrieved_menus: list[MenuContext] | None = None,
+) -> str:
     """Memilih potongan konteks yang relevan dengan intent, supaya prompt tetap ringkas."""
     if intent in _RETRIEVAL_INTENTS and message:
-        return format_menus(context, select_menus(message, context.menus))
+        menus = select_menus(message, context.menus) if retrieved_menus is None else retrieved_menus
+        return format_menus(context, menus)
     if intent in _MENU_INTENTS:
         return format_menus(context)
     if intent == intents.TANYA_PROMO:
@@ -102,7 +109,12 @@ def select_context(intent: str, context: ChatContext, message: str = "") -> str:
 
 
 def build_prompt(
-    intent: str, request: ChatRequest, message: str, *, use_full_context: bool = False
+    intent: str,
+    request: ChatRequest,
+    message: str,
+    *,
+    use_full_context: bool = False,
+    retrieved_menus: list[MenuContext] | None = None,
 ) -> str:
     """Menyusun prompt pengguna. `message` harus sudah disanitasi (guardrails)."""
     history_lines = [
@@ -114,10 +126,14 @@ def build_prompt(
     context = request.context
     if use_full_context:
         context_text = "\n\n".join(
-            (format_menus(context), format_promotions(context), format_business(context))
+            (
+                format_menus(context, retrieved_menus),
+                format_promotions(context),
+                format_business(context),
+            )
         )
     else:
-        context_text = select_context(intent, context, message)
+        context_text = select_context(intent, context, message, retrieved_menus=retrieved_menus)
 
     return (
         f"<konteks>\n{context_text}\n</konteks>\n\n"

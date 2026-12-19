@@ -32,6 +32,22 @@ class GeminiClient:
             self._client = genai.Client(api_key=self._settings.gemini_api_key)
         return self._client
 
+    async def embed(self, texts: list[str], *, query: bool = False) -> list[list[float]]:
+        from google.genai import types
+
+        instruction = "task: search result | query: " if query else "title: Menu Seedy | text: "
+        response = await self._get_client().aio.models.embed_content(
+            model="gemini-embedding-2",
+            contents=[types.Content(parts=[types.Part(text=instruction + text)]) for text in texts],
+            config=types.EmbedContentConfig(
+                output_dimensionality=768, http_options=types.HttpOptions(api_version="v1beta")
+            ),
+        )
+        vectors = [item.values or [] for item in response.embeddings or []]
+        if len(vectors) != len(texts) or any(len(vector) != 768 for vector in vectors):
+            raise LLMError("Gemini mengembalikan embedding yang tidak lengkap")
+        return vectors
+
     async def generate(self, system_instruction: str, prompt: str) -> str:
         try:
             client = self._get_client()

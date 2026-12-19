@@ -2,8 +2,7 @@
 
 Memakai TF-IDF + cosine similarity (leksikal), jadi tidak butuh API key atau layanan luar dan
 selalu tersedia saat LLM gagal. Jika pertanyaan tidak menyebut menu tertentu (mis. "menu apa
-saja"), seluruh menu dikembalikan. Pengembangan lanjutan (opsional): ganti scorer dengan
-embedding Gemini + vector store tanpa mengubah pemanggil.
+saja"), seluruh menu dikembalikan. Dipakai pada mode TF-IDF dan saat retrieval Chroma gagal.
 """
 
 from sklearn.feature_extraction.text import TfidfVectorizer

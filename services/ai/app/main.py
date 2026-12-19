@@ -11,6 +11,7 @@ from app.core.logging import setup_logging
 from app.services.chat_orchestrator import ChatOrchestrator
 from app.services.intent_service import IntentService
 from app.services.llm_client import GeminiClient
+from app.services.vector_retrieval import ChromaMenuRetriever
 
 logger = logging.getLogger(__name__)
 
@@ -34,12 +35,24 @@ async def lifespan(app: FastAPI):
     if not settings.llm_configured:
         logger.warning("GEMINI_API_KEY kosong: jawaban LLM akan memakai fallback.")
 
+    gemini = GeminiClient(settings)
+    menu_retriever = None
+    if settings.rag_mode == "chroma":
+        menu_retriever = ChromaMenuRetriever(
+            gemini,
+            host=settings.chroma_host,
+            port=settings.chroma_port,
+            timeout=settings.rag_timeout_seconds,
+        ).retrieve
+    logger.info("Mode retrieval menu: %s", settings.rag_mode)
+
     app.state.intent_service = intent_service
     app.state.orchestrator = ChatOrchestrator(
         classifier=intent_service,
-        llm=GeminiClient(settings),
+        llm=gemini,
         confidence_threshold=settings.intent_confidence_threshold,
         max_message_length=settings.max_message_length,
+        menu_retriever=menu_retriever,
     )
     yield
 

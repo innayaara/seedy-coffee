@@ -32,7 +32,36 @@ Dokumentasi interaktif: `http://127.0.0.1:8000/docs` (nonaktif jika `APP_ENV=pro
 Sanitasi pesan → klasifikasi intent → `sapaan`/`keluhan`/`di_luar_konteks`/confidence rendah dijawab template
 (tanpa LLM) → intent lain: prompt dari konteks relevan → Gemini → jika gagal, jawaban fallback.
 
-## Langkah berikutnya
+## Mode retrieval menu
+
+- `RAG_MODE=tfidf` memakai pencarian kata lokal. Ini mode bawaan dan tidak perlu menjalankan ChromaDB.
+- `RAG_MODE=chroma` memakai [Gemini Embedding 2](https://ai.google.dev/gemini-api/docs/embeddings) dan
+  [ChromaDB](https://cookbook.chromadb.dev/running/running-chroma/). Gemini tetap menyusun jawaban akhir.
+
+Dengan ChromaDB Docker berjalan di port host `8001`, isi `services/ai/.env`:
+
+```env
+RAG_MODE=chroma
+CHROMA_HOST=127.0.0.1
+CHROMA_PORT=8001
+RAG_TIMEOUT_SECONDS=6
+```
+
+Pasang dependensi terbaru dengan `pip install -r requirements.txt`, isi `GEMINI_API_KEY`, lalu restart
+FastAPI. Di Express, gunakan `AI_MOCK=false` dan atur `AI_TIMEOUT_MS` lebih besar dari
+`(RAG_TIMEOUT_SECONDS + LLM_TIMEOUT_SECONDS) × 1000` dengan sedikit cadangan. Contohnya `40000`
+jika timeout retrieval 6 detik dan timeout Gemini 30 detik.
+
+Indeks dibuat otomatis pada pertanyaan pencarian menu/harga pertama, tanpa seed khusus. Embedding
+dibuat dari nama, kategori, dan deskripsi. Saat katalog berubah, hanya teks baru atau berubah yang
+diindeks. Pencarian hanya mempertimbangkan menu yang tersedia di snapshot Express. Harga dan
+ketersediaan selalu diambil dari snapshot tersebut. Pertanyaan daftar umum tetap memakai katalog
+utuh dalam batas prompt. Jika Chroma atau embedding gagal, chatbot kembali ke konteks lokal.
+
+Coba pertanyaan harga yang menyebut satu menu tersedia. Log `Retrieval Chroma memilih ... menu`
+menunjukkan retrieval Chroma berhasil, sedangkan `source=llm` menunjukkan jawaban generatif berhasil.
+
+## Pelatihan intent
 
 1. Isi `data/processed/intents_train.csv` dan `intents_test.csv` (Data Science).
 2. `python -m app.ml.train` lalu `python -m app.ml.evaluate`; isi `models/model_card.md`.

@@ -1,0 +1,18 @@
+{
+  "train_samples": 1133,
+  "classes": [
+    "di_luar_konteks",
+    "keluhan",
+    "sapaan",
+    "tanya_cara_pesan",
+    "tanya_harga",
+    "tanya_jam_operasional",
+    "tanya_lokasi",
+    "tanya_menu",
+    "tanya_promo",
+    "tanya_rekomendasi"
+  ],
+  "test_samples": 120,
+  "accuracy": 0.825,
+  "macro_f1": 0.7920800999825767
+}

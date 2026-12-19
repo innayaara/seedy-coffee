@@ -304,9 +304,10 @@ pertanyaan memakai **TF-IDF dan cosine similarity**. Bila pertanyaan tidak menye
 (misalnya "menu apa saja?"), semua menu yang tersedia dikembalikan. Menu yang tidak tersedia tidak pernah ikut.
 Untuk `tanya_rekomendasi`, seluruh menu dikirim agar Gemini bisa memilih.
 
-> **Catatan jujur:** retrieval saat ini berbasis kata (leksikal), belum memakai model embedding dan
-> vector database. Ini cukup untuk puluhan menu dan tidak butuh API tambahan. Pengembangan berikutnya adalah
-> mengganti penilaian kemiripan dengan embedding dan vector store tanpa mengubah pemanggilnya.
+Mode bawaan `RAG_MODE=tfidf` memakai retrieval leksikal. `RAG_MODE=chroma` memakai Gemini Embedding 2
+dan ChromaDB untuk memilih menu yang relevan secara semantik. Jawaban tetap memakai harga dan
+ketersediaan dari snapshot Express. Setup Docker, konfigurasi, dan cara cek ada di
+[panduan layanan AI](services/ai/README.md#mode-retrieval-menu).
 
 ## 8. Menolak pertanyaan di luar konteks
 
@@ -424,7 +425,7 @@ build deployment.
   dari tim Data Science.
 - **`di_luar_konteks` adalah intent terlemah** (F1 0,48) dan dua dari 20 pertanyaan uji masih lolos ke
   Gemini.
-- **Retrieval leksikal**, belum embedding dan vector database.
+- **ChromaDB opsional.** Mode bawaan memakai TF-IDF. Mode Chroma memakai konteks lokal jika retrieval gagal.
 - **Hyperparameter** disetel manual (nilai `C`), bukan dengan pencarian terstruktur.
 - **Data uji kecil** (111 kalimat), sehingga selisih kecil antar model tidak bermakna secara statistik.
 - Asisten hanya menjawab pertanyaan, tidak memproses pesanan atau pembayaran.
@@ -453,7 +454,7 @@ Legenda: ✅ selesai · 🟡 sebagian atau menunggu pihak lain · ⬜ belum dike
 | Peningkatan kinerja (tuning) dan pengaruhnya              | ✅      | Bagian 5.4 (manual)                                           |
 | Evaluasi pada data uji terpisah dengan F1                 | ✅      | Bagian 5.5                                                    |
 | Model sentimen tambahan                                   | ⬜      |                                                               |
-| RAG (generation, embedding, vector database)              | 🟡      | Retrieval leksikal sudah ada; embedding dan vector database belum |
+| RAG (generation, embedding, vector database)              | ✅      | Gemini, Gemini Embedding 2, dan ChromaDB pada `RAG_MODE=chroma` |
 | Intent minimal 4 untuk mengarahkan alur                   | ✅      | 10 intent, bagian 2                                           |
 | Prompt terstruktur                                        | ✅      | Bagian 6                                                      |
 | Tolak pertanyaan di luar konteks dan uji minimal 10       | ✅      | Bagian 8 (20 pertanyaan, 18 tertahan)                         |

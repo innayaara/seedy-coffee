@@ -1,6 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_DIR = Path(__file__).resolve().parents[2]  # services/ai
@@ -23,6 +25,11 @@ class Settings(BaseSettings):
 
     intent_model_path: Path = Path("models/intent_model_v1.joblib")
     intent_confidence_threshold: float = 0.55
+
+    rag_mode: Literal["tfidf", "chroma"] = "tfidf"
+    chroma_host: str = "127.0.0.1"
+    chroma_port: int = Field(default=8001, ge=1, le=65535)
+    rag_timeout_seconds: float = Field(default=6.0, gt=0)
 
     max_message_length: int = 300
 

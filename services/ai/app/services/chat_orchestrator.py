@@ -9,6 +9,7 @@ from app.services.guardrails import prices_are_grounded, sanitize_user_text
 from app.services.intent_service import IntentClassifier
 from app.services.llm_client import LLMClient, LLMError
 from app.services.prompt_builder import build_prompt, load_system_prompt
+from app.services.vector_retrieval import MenuRetriever
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +34,13 @@ class ChatOrchestrator:
         llm: LLMClient,
         confidence_threshold: float,
         max_message_length: int = 300,
+        menu_retriever: MenuRetriever | None = None,
     ) -> None:
         self._classifier = classifier
         self._llm = llm
         self._threshold = confidence_threshold
         self._max_message_length = max_message_length
+        self._menu_retriever = menu_retriever
 
     async def handle(self, request: ChatRequest) -> ChatResponse:
         started = time.perf_counter()
@@ -94,10 +97,22 @@ class ChatOrchestrator:
                 source="template",
             )
 
+        retrieved_menus = None
+        if self._menu_retriever and intent in (
+            intents.TANYA_MENU, intents.TANYA_HARGA, intents.UNKNOWN
+        ):
+            retrieved_menus = await self._menu_retriever(message, request.context.menus)
+
         try:
             reply = await self._llm.generate(
                 system_instruction=load_system_prompt(),
-                prompt=build_prompt(intent, request, message, use_full_context=not model_loaded),
+                prompt=build_prompt(
+                    intent,
+                    request,
+                    message,
+                    use_full_context=not model_loaded,
+                    retrieved_menus=retrieved_menus,
+                ),
             )
             if not prices_are_grounded(reply, request.context, message):
                 logger.warning(
