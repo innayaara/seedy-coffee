@@ -1,20 +1,24 @@
+
 import { env } from '../../config/env.js';
 import { ok } from '../../utils/response.js';
 import * as authService from './auth.service.js';
 
+// Konfigurasi cookie untuk frontend Vercel dan backend Railway.
 const baseCookieOptions = {
-  httpOnly: true, // tidak bisa dibaca JavaScript di browser
-  sameSite: 'lax',
-  secure: env.isProduction, // wajib HTTPS di production
+  httpOnly: true,
+  sameSite: env.isProduction ? 'none' : 'lax',
+  secure: env.isProduction,
   path: '/',
 };
 
 export const login = async (req, res) => {
   const { token, user } = await authService.login(req.validated.body);
+
   res.cookie(env.COOKIE_NAME, token, {
     ...baseCookieOptions,
     maxAge: env.JWT_EXPIRES_HOURS * 60 * 60 * 1000,
   });
+
   return ok(res, { user });
 };
 
