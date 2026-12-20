@@ -80,6 +80,83 @@ Test integrasi dan E2E memakai database terpisah (`seedy_coffee_test`, `seedy_co
 
 ---
 
+## 📖 Panduan Penggunaan Website Seedy Coffee
+
+Website Seedy Coffee berfungsi sebagai media promosi sekaligus menu digital. Pelanggan dapat melihat menu dan promosi, bertanya kepada Asisten Seedy, dan memesan sendiri dari meja lewat QR Code. Website ini melengkapi sistem kasir Majoo dan tidak menggantikannya.
+
+- Website: <URL_WEBSITE>
+- Login staf dan admin: <URL_HALAMAN_LOGIN>
+- Panduan lengkap bergambar: <TAUTAN_PANDUAN_LENGKAP>
+
+### Jenis Pengguna
+
+| Pengguna | Fungsi Utama | Perlu Login? |
+|---|---|---|
+| Pelanggan | Melihat menu dan promosi, bertanya ke Asisten Seedy, memesan secara mandiri | Tidak |
+| Staf | Melihat pesanan masuk dan memperbarui statusnya | Ya |
+| Admin/Pemilik | Mengelola menu, kategori, promosi, info usaha, dan jam operasional | Ya |
+
+### Untuk Pelanggan
+
+1. Pindai QR Code Seedy Coffee atau buka tautan website.
+2. Pilih menu di halaman **Menu**. Atur ukuran, level gula, level es, catatan, dan jumlah, lalu klik **Tambah**.
+3. Buka ikon keranjang, periksa pesanan, lalu klik **Lanjut ke detail pesanan**.
+4. Isi **Nama**, **Jenis pesanan** (Makan di tempat atau Bawa pulang), dan **Nomor meja** (angka saja). Nomor HP dan catatan bersifat opsional. Klik **Kirim Pesanan**.
+5. Catat **kode pesanan** (berawalan `SDY`), lalu **bayar di kasir** dengan menyebutkan kode tersebut. Pembayaran belum dilakukan online.
+6. Pantau status di halaman status atau menu **Lacak Pesanan**: *Pesanan diterima → Sedang disiapkan → Siap → Selesai*.
+
+Pelanggan juga bisa bertanya seputar menu, harga, promosi, lokasi, dan jam buka lewat tombol **Tanya Asisten Seedy** di pojok kanan bawah. Asisten hanya memberi informasi dan tidak memproses pesanan.
+
+### Untuk Staf
+
+1. Buka halaman login, isi **Email** dan **Password**, lalu klik **Masuk**.
+2. Di menu **Pesanan masuk**, pesanan tampil di tiga tab dan diperbarui otomatis setiap 10 detik:
+
+| Tab | Tombol | Arti |
+|---|---|---|
+| Menunggu | Terima & proses / Batalkan | Pesanan baru, belum dikerjakan |
+| Diproses | Tandai siap / Batalkan | Pesanan sedang dibuat |
+| Siap | Selesaikan | Pesanan siap diserahkan |
+
+3. Pesanan yang selesai atau dibatalkan dapat dicari di **Riwayat pesanan** (filter status, tanggal, atau kode/nama).
+4. Klik **Keluar** setelah selesai bertugas.
+
+### Untuk Admin/Pemilik
+
+Admin masuk lewat halaman login yang sama. Menu samping tersedia untuk **Pesanan masuk**, **Riwayat pesanan**, **Menu**, **Kategori**, **Promosi**, dan **Info usaha**.
+
+| Menu | Yang bisa dilakukan |
+|---|---|
+| Menu | Tambah, ubah, hapus menu, dan atur ketersediaan lewat saklar **Tersedia** |
+| Kategori | Tambah, ubah, hapus kategori, dan atur urutan tampil |
+| Promosi | Tambah, ubah, hapus promo, dengan masa tayang dan banner. Promo bersifat informasi dan tidak memotong harga otomatis |
+| Info usaha | Ubah alamat, tautan Google Maps, WhatsApp pemilik, Instagram, dan jam operasional |
+
+Catatan penting:
+- Nama menu dan harga wajib diisi. Harga berupa angka positif tanpa titik, misalnya `28000`.
+- Tanggal berakhir promo tidak boleh lebih awal dari tanggal mulai.
+- Kategori yang masih dipakai menu tidak bisa dihapus. Nonaktifkan saja jika tidak ingin ditampilkan.
+- Menu yang dihapus hilang dari katalog, tetapi riwayat pesanan tetap utuh.
+- Nomor WhatsApp pemilik memakai format `628xxxxxxxxxx`.
+
+### Pemecahan Masalah Singkat
+
+| Masalah | Solusi |
+|---|---|
+| Website tidak terbuka | Periksa internet, muat ulang halaman |
+| QR Code tidak terbaca | Dekatkan kamera atau buka tautan langsung |
+| Pesanan gagal terkirim | Pastikan keranjang tidak kosong, serta nama dan nomor meja sudah diisi |
+| Kode pesanan tidak ditemukan | Periksa kembali kode (berawalan `SDY`) |
+| Asisten Seedy tidak menjawab | Coba lagi nanti. Menu dan pemesanan tetap bisa dipakai |
+| Tidak bisa login | Periksa email dan password, atau hubungi admin |
+| Pesanan baru tidak muncul di dashboard | Tunggu hingga 10 detik atau muat ulang halaman |
+
+### Kontak Bantuan
+
+- Keluhan dan saran: WhatsApp pemilik `<NOMOR_WA>`
+- Kendala teknis website: `<KONTAK_TIM>`
+- Instagram: https://instagram.com/seedy.coffee
+
 # 🤖 Asisten Seedy: Layanan AI
 
 Bagian ini menjelaskan pekerjaan **AI Engineer** pada capstone: model klasifikasi intent, fitur generatif
