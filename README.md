@@ -460,5 +460,5 @@ Legenda: ✅ selesai · 🟡 sebagian atau menunggu pihak lain · ⬜ belum dike
 | Tolak pertanyaan di luar konteks dan uji minimal 10       | ✅      | Bagian 8 (20 pertanyaan, 18 tertahan)                         |
 | Kontrak API disepakati bersama Full-Stack                 | ✅      | [Kontrak AI service](docs/contracts/ai-service-contract.md)   |
 | Penanganan input tidak valid dan kegagalan AI             | ✅      | Bagian 9                                                      |
-| Integrasi kanal (Telegram atau WhatsApp)                  | ⬜      |                                                               |
+| Integrasi kanal (Telegram atau WhatsApp)                  | 🟡      | Adapter Telegram tersedia. Isi token dan jalankan [panduan bot](services/telegram-bot/README.md) untuk demo |
 | Dokumentasi API interaktif (Swagger)                      | ✅      | Bagian 10                                                     |
