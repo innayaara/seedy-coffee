@@ -20,17 +20,12 @@ export const SITE = {
     titleLine1: 'A Little Sip,',
     titleLine2: 'A Better Day.',
     description:
-      'Kopi pilihan, aroma seduhan hangat, dan ruang nyaman di sudut bersejarah Citra Niaga Samarinda untuk menemani setiap cerita dan inspirasimu.',
+      'Dari kopi favorit sampai waktu santai bareng teman, Seedy Coffee jadi tempat buat menikmati hari. Mampir dan temukan suasana ngopi yang nyaman di Citra Niaga, Samarinda.',
     primaryCta: 'Jelajahi Menu',
     secondaryCta: 'Cerita Kami',
     caption: 'Ruang hangat untuk berhenti sejenak, di tengah kesibukan kota.',
     captionSource: 'Seedy Coffee Roastery',
-    // CATATAN: angka di bawah berasal dari desain referensi. Pastikan akurat sebelum rilis,
-    // atau kosongkan array ini agar bagian statistik disembunyikan.
     stats: [
-      { value: '10K+', label: 'Pelanggan Setia' },
-      { value: '4.9 ★', label: 'Rating Kafe' },
-      { value: 'Citra Niaga', label: 'Samarinda' },
     ],
   },
 

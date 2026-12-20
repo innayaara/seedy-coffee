@@ -1,7 +1,3 @@
-// Pemetaan nama kolom: kode memakai camelCase, database memakai snake_case.
-// (knexSnakeCaseMappers milik Objection.js, jadi untuk Knex murni dibuat sendiri.)
-// Hanya kunci tingkat atas yang diubah, isi kolom JSON dibiarkan apa adanya.
-
 const toSnake = (str) => str.replace(/[A-Z]/g, (ch) => `_${ch.toLowerCase()}`);
 const toCamel = (str) => str.replace(/_([a-z0-9])/g, (_, ch) => ch.toUpperCase());
 

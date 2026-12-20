@@ -160,7 +160,7 @@ export default function HeroSection() {
 
                     {current.showStats && SITE.hero.stats.length > 0 && (
                       <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-espresso/10 pt-6">
-                        {SITE.hero.stats.map((stat) => (
+                        {Array.from<{ label: string; value: string | number }>(SITE.hero.stats).map((stat) => (
                           <div key={stat.label}>
                             <dt className="sr-only">{stat.label}</dt>
                             <dd className="font-serif text-2xl font-semibold">
