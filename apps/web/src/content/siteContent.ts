@@ -25,12 +25,7 @@ export const SITE = {
     secondaryCta: 'Cerita Kami',
     caption: 'Ruang hangat untuk berhenti sejenak, di tengah kesibukan kota.',
     captionSource: 'Seedy Coffee Roastery',
-    // CATATAN: angka di bawah berasal dari desain referensi. Pastikan akurat sebelum rilis,
-    // atau kosongkan array ini agar bagian statistik disembunyikan.
     stats: [
-      { value: '10K+', label: 'Pelanggan Setia' },
-      { value: '4.9 ★', label: 'Rating Kafe' },
-      { value: 'Citra Niaga', label: 'Samarinda' },
     ],
   },
 
