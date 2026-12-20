@@ -191,6 +191,8 @@ dan tag pembatas prompt dibuang) agar pengguna tidak bisa menyisipkan instruksi 
 
 ## 5. Model klasifikasi intent
 
+[Unduh model intent di Google Drive](https://drive.google.com/drive/folders/1wYFSCEDApaecZfzKU6fnOudEeSg41Try?usp=drive_link).
+
 ### 5.1 Dataset
 
 Dataset **sintetis** berisi 670 kalimat untuk 10 intent. Kalimat dipisah ke data latih dan data uji
