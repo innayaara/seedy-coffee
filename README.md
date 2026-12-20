@@ -439,12 +439,12 @@ Legenda: ✅ selesai · 🟡 sebagian atau menunggu pihak lain · ⬜ belum dike
 | Item                                                      | Status | Keterangan                                                    |
 | --------------------------------------------------------- | ------ | ------------------------------------------------------------- |
 | Penjelasan permasalahan di README                         | ✅      | Bagian 1                                                      |
-| Model sesuai data tim Data Science                        | 🟡      | Model siap; saat ini dilatih dari data sintetis, menunggu dataset Data Science |
+| Model sesuai data tim Data Science                        | ✅      | Dilatih dengan 480 contoh Data Science dan 653 augmentasi, lalu dievaluasi pada 120 data uji terpisah. [Laporan model](docs/ml/model-comparison.md) |
 | Preprocessing                                             | ✅      | Bagian 4                                                      |
 | Sumber data dan library dicantumkan                       | ✅      | Bagian 3                                                      |
-| Fitur generatif memakai API proprietary                   | 🟡      | Gemini terintegrasi; pengujian jawaban penuh dengan API key masih berlangsung |
+| Fitur generatif memakai API proprietary                   | ✅      | Gemini terintegrasi dan berhasil menghasilkan jawaban pada pengujian dengan API asli |
 | Perbandingan minimal 2 model, tabel, dan alasan           | ✅      | Bagian 5.2                                                    |
-| REST API FastAPI bersama tim Full-Stack                   | 🟡      | Berjalan lokal dan terhubung ke kontrak; deployment online menyusul |
+| REST API FastAPI bersama tim Full-Stack                   | ✅      | Layanan model intent dan chatbot sudah di-deploy di [Render](https://seedy-coffee-ai-v1.onrender.com). Endpoint internal memakai `X-Internal-Key` |
 
 **Side Quest**
 
@@ -455,10 +455,11 @@ Legenda: ✅ selesai · 🟡 sebagian atau menunggu pihak lain · ⬜ belum dike
 | Evaluasi pada data uji terpisah dengan F1                 | ✅      | Bagian 5.5                                                    |
 | Model sentimen tambahan                                   | ⬜      |                                                               |
 | RAG (generation, embedding, vector database)              | ✅      | Gemini, Gemini Embedding 2, dan ChromaDB pada `RAG_MODE=chroma` |
+| Bonus: SLM generatif lokal                                | ✅      | `qwen2.5:3b` via Ollama dapat diakses lewat FastAPI lokal |
 | Intent minimal 4 untuk mengarahkan alur                   | ✅      | 10 intent, bagian 2                                           |
 | Prompt terstruktur                                        | ✅      | Bagian 6                                                      |
 | Tolak pertanyaan di luar konteks dan uji minimal 10       | ✅      | Bagian 8 (20 pertanyaan, 18 tertahan)                         |
 | Kontrak API disepakati bersama Full-Stack                 | ✅      | [Kontrak AI service](docs/contracts/ai-service-contract.md)   |
 | Penanganan input tidak valid dan kegagalan AI             | ✅      | Bagian 9                                                      |
-| Integrasi kanal (Telegram atau WhatsApp)                  | 🟡      | Adapter Telegram tersedia. Isi token dan jalankan [panduan bot](services/telegram-bot/README.md) untuk demo |
+| Integrasi kanal (Telegram atau WhatsApp)                  | ✅      | Bot Telegram sudah menerima pertanyaan dan mengirim balasan Asisten Seedy di chat. [Panduan bot](services/telegram-bot/README.md) |
 | Dokumentasi API interaktif (Swagger)                      | ✅      | Bagian 10                                                     |

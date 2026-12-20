@@ -1,0 +1,17 @@
+# Root repo adalah konteks build. Sertakan hanya kebutuhan runtime FastAPI.
+**
+!services/
+!services/ai/
+!services/ai/requirements.txt
+!services/ai/app/
+!services/ai/app/**
+!services/ai/models/
+!services/ai/models/intent_model_v1.joblib
+!data/
+!data/dictionary/
+!data/dictionary/slang_normalization.csv
+
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
