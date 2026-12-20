@@ -8,11 +8,37 @@ import { formatRupiah } from '@/lib/formatRupiah';
 import type { Menu } from '../types';
 import MenuCustomizationModal from './MenuCustomizationModal';
 
+// Ambil URL API dari environment Vercel.
+// Contoh: https://seedy-coffee-production.up.railway.app/api/v1
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+
+// Ambil domain backend tanpa /api/v1.
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/i, '');
+
+function resolveMenuImageUrl(imageUrl: string | null | undefined): string {
+  const path = imageUrl?.trim() ?? '';
+
+  if (!path) return '';
+
+  // URL lengkap tidak perlu diubah.
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  // Gambar upload disimpan di Railway Volume.
+  if (path.startsWith('/uploads/')) {
+    return API_ORIGIN ? `${API_ORIGIN}${path}` : path;
+  }
+
+  // Gambar dari public/images tetap menggunakan domain frontend.
+  return path;
+}
+
 export default function ProductCard({ menu }: { menu: Menu }) {
   const [customizationOpen, setCustomizationOpen] = useState(false);
 
-  const hasImage =
-    typeof menu.imageUrl === 'string' && menu.imageUrl.trim().length > 0;
+  const imageSrc = resolveMenuImageUrl(menu.imageUrl);
+  const hasImage = imageSrc.length > 0;
 
   const addButton = (
     <button
@@ -29,7 +55,6 @@ export default function ProductCard({ menu }: { menu: Menu }) {
   return (
     <>
       {hasImage ? (
-        // CARD MENU DENGAN GAMBAR
         <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-roast text-cream shadow-[0_14px_30px_-18px_rgba(42,28,21,0.7)]">
           <Link
             to={PATHS.menuDetail(menu.id)}
@@ -38,8 +63,8 @@ export default function ProductCard({ menu }: { menu: Menu }) {
             aria-hidden="true"
           >
             <SmartImage
-              src={menu.imageUrl}
-              alt=""
+              src={imageSrc}
+              alt={menu.name}
               className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.04]"
             />
 
@@ -72,7 +97,6 @@ export default function ProductCard({ menu }: { menu: Menu }) {
           </div>
         </article>
       ) : (
-        // CARD MENU TANPA GAMBAR: TANPA IKON
         <article className="flex h-[192px] min-w-0 flex-col overflow-hidden rounded-2xl bg-roast p-4 text-cream shadow-[0_14px_30px_-18px_rgba(42,28,21,0.7)]">
           <span className="w-fit rounded-md bg-cream/10 px-2 py-1 text-[0.55rem] font-medium tracking-[0.15em] text-cream/65 uppercase">
             {menu.categoryName}
